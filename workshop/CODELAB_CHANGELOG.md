@@ -10,7 +10,7 @@ The current version in [`workshop/CODELAB_VERSION`](./CODELAB_VERSION) is embedd
 
 ## [2.5.3] - 2026-11-20 (Step 8, Quest 1: the app verifies the signed IAP header)
 
-- **Step 8, Quest 1**: the code excerpt showed the app reading the plain header `X-Goog-Authenticated-User-Email`, which any client can send (issue #241, reported by @richard-kramer; also noted by @jbaiza in #229). It now shows the real code: the signed header `X-Goog-IAP-JWT-Assertion` is verified for signature, issuer, expiry and audience.
+- **Step 8, Quest 1**: the code excerpt showed the app reading the plain header `X-Goog-Authenticated-User-Email`, which any client can send (reported by @jbaiza in #229 and by @richard-kramer in #241). It now shows the real code: the signed header `X-Goog-IAP-JWT-Assertion` is verified for signature, issuer, expiry and audience.
 - **Step 8, Quest 1**: new item on `IAP_AUDIENCE`. IAP login is off until it is set on the `web` container; the two audience formats (IAP directly on Cloud Run, IAP on a load balancer) come from Google's documentation and were not tried on a live project for this version.
 - **Step 8, Quest 1**: the note on `IAP_MOCK_EMAIL` says the app ignores it outside development and test.
 

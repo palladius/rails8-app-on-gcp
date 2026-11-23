@@ -1111,22 +1111,25 @@ Now that you have mastered the canonical reference architecture, choose your gra
        nil
      end
      ```
-  4. **IAP login is off by default.** Switch it on by setting `IAP_AUDIENCE` on the `web` container, and only after IAP is really in front of the service. The value names the IAP resource, in one of the two formats of [Securing your app with signed headers](https://cloud.google.com/iap/docs/signed-headers-howto):
-     - IAP enabled directly on the Cloud Run service: `/projects/PROJECT_NUMBER/locations/REGION/services/blog`
-     - IAP on a load balancer: `/projects/PROJECT_NUMBER/global/backendServices/BACKEND_SERVICE_ID`, where the ID is the number printed by `gcloud compute backend-services describe NAME --global --format='value(id)'`
-
-     ```bash
-     PROJECT_NUMBER=$(gcloud projects describe $GOOGLE_CLOUD_PROJECT --format='value(projectNumber)')
-     gcloud run services update blog \
-       --region=$GOOGLE_CLOUD_REGION \
-       --container=web \
-       --update-env-vars=IAP_AUDIENCE=/projects/$PROJECT_NUMBER/locations/$GOOGLE_CLOUD_REGION/services/blog
-     ```
-     A wrong value lets nobody in by mistake: the app stays on the normal sign-in page and its log says `[IAP] Ignoring X-Goog-IAP-JWT-Assertion ... Token aud mismatch:` followed by the audience IAP really sent. Copy that audience into `IAP_AUDIENCE`.
-  5. Enable the Terraform module in `iac/iap.tf` with `enable_iap = true` and specify your allowed Google accounts:
+  4. Enable the Terraform module in `iac/iap.tf` with `enable_iap = true` and specify your allowed Google accounts:
      ```hcl
      iap_allowed_users = [var.google_cloud_account]
      ```
+  5. **IAP login is off by default in the app.** Switch it on by setting `IAP_AUDIENCE` on the `web` container, and only after IAP is really in front of the service. The value names the IAP resource, in one of the two formats of [Securing your app with signed headers](https://cloud.google.com/iap/docs/signed-headers-howto):
+     - IAP on a load balancer: `/projects/PROJECT_NUMBER/global/backendServices/BACKEND_SERVICE_ID`, where the ID is the number printed by `gcloud compute backend-services describe NAME --global --format='value(id)'`
+     - IAP enabled directly on the Cloud Run service: `/projects/PROJECT_NUMBER/locations/REGION/services/blog`
+
+     ```bash
+     PROJECT_NUMBER=$(gcloud projects describe $GOOGLE_CLOUD_PROJECT --format='value(projectNumber)')
+     # Pick the line that matches where your IAP is. This one is for IAP directly on the Cloud Run service:
+     IAP_AUDIENCE=/projects/$PROJECT_NUMBER/locations/$GOOGLE_CLOUD_REGION/services/blog
+
+     gcloud run services update blog \
+       --region=$GOOGLE_CLOUD_REGION \
+       --container=web \
+       --update-env-vars=IAP_AUDIENCE=$IAP_AUDIENCE
+     ```
+     A wrong value lets nobody in by mistake: the app stays on the normal sign-in page and its log says `[IAP] Ignoring X-Goog-IAP-JWT-Assertion ... Token aud mismatch:` followed by the audience IAP really sent. Copy that audience into `IAP_AUDIENCE`.
 
 > ⚠️ **Local Simulation (`IAP_MOCK_EMAIL`) vs. Real Production IAP:**
 > For local development and automated tests, `IapAuthenticatable` supports `ENV["IAP_MOCK_EMAIL"]` (e.g. `simulated-iap-account@example.com`). When active, the UI displays an explicit warning banner: `⚠️ This is a fake IAP login based on ENV[IAP_MOCK_EMAIL] — do NOT use in prod!!!` Never set `IAP_MOCK_EMAIL` in `compose.prod.yaml` or production Cloud Run! The app ignores it outside development and test.
