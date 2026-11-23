@@ -1,6 +1,13 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# .env is written by the attendee and gcloud prints what it likes: read both as
+# UTF-8 also when the locale is not (LANG unset or "C"), where one accented
+# letter in .env would otherwise stop this script with "invalid byte sequence
+# in US-ASCII". Same two lines as bin/workshop_eval.rb.
+Encoding.default_external = Encoding::UTF_8
+Encoding.default_internal = Encoding::UTF_8
+
 # bin/workshop_diagnostics.rb
 # Diagnostics Suite for the Rails 8 on GCP Workshop (Issue #24)
 # Run via: just workshop-test

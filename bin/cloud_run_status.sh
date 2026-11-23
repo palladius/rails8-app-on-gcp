@@ -105,7 +105,12 @@ if [ "$MODE" == "json" ]; then
 fi
 
 # Pretty formatting with ruby/python
-ruby -rjson -e '
+# The first line of the script below must stay the encoding comment. A script
+# given with -e takes its encoding from the locale, and with LANG unset or "C"
+# the emoji in it are a syntax error ("invalid multibyte char (US-ASCII)").
+# `ruby -E UTF-8` does not change that: it sets the encoding of data, not of
+# the script.
+ruby -rjson -e '# encoding: utf-8
   data = JSON.parse(ARGV[0]) rescue nil
   url = ARGV[1]
 
