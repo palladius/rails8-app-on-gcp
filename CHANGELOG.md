@@ -1,6 +1,25 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+### Security
+- 🔒 **Login by spoofed header closed (`blog/app/controllers/concerns/iap_authenticatable.rb`, issue #241)**: the app took the visitor's identity from the plain request header `X-Goog-Authenticated-User-Email`, found or created that user and started a session. Nothing proved that Identity-Aware Proxy had set the header, and the deployment the codelab builds in Steps 3 to 6 has a public `run.app` URL with no IAP in front, so any client could sign in as any user, the administrator included. Reported by @richard-kramer in #241, with a reproduction and the fix proposed here; @jbaiza had noted the same weakness in #229. Thank you both. What changed:
+  - The plain header is never read, in any environment.
+  - IAP login is off unless the deployment sets `IAP_AUDIENCE` (new, documented in `docs/ENV_VAR_NAMES.md`, commented out in `.env.dist`).
+  - When it is on, identity comes only from the signed header `X-Goog-IAP-JWT-Assertion`, verified for signature, issuer, expiry and audience with `Google::Auth::IDTokens.verify_iap` from the `googleauth` gem that the app already ships.
+  - A token that does not verify, or a key server that cannot be reached, leaves a warning in the log (with the reason, never the token) and the request continues as anonymous: the normal sign-in page keeps working and nothing answers 500.
+  - `IAP_MOCK_EMAIL` works in development and test only; elsewhere it is ignored with a warning. The "fake IAP login" banner is unchanged.
+  - `IAP_ALLOWED_USERS` still applies, after verification.
+  - **If you deployed this app during a workshop**: sessions and users created through the hole stay in your database after an upgrade. Delete the project (the codelab's "Clean Up"), or deploy this version and then remove the sessions and the users you do not recognise.
+  - Not verified on a live deployment: the two `IAP_AUDIENCE` formats (native IAP on Cloud Run, IAP on a load balancer) are taken from Google's documentation. The tests sign their own tokens and check them offline with the real verifier.
+
+### Fixed
+- 🪪 **One session per IAP user, not one per request** (`iap_authenticatable.rb`): the "already signed in" check ran before the cookie session was loaded, so it never matched and every request behind IAP created a new session row. Found by @jbaiza (#229).
+
+### Changed
+- 📚 **Codelab v2.5.3 (`workshop/CODELAB.md`, Step 8, Quest 1)**: the code excerpt no longer teaches the plain header; it shows the signed-header verification and how to switch IAP login on with `IAP_AUDIENCE`. `iac/iap.tf` gains a comment with the audience of its backend service.
+
+### Added
+- 🧪 `blog/test/integration/iap_authentication_test.rb` rewritten (26 tests): plain header with IAP off, on and in production; unsigned, forged, expired, wrong-audience and wrong-issuer tokens; valid token with and without the allow-list; one session across requests; log without token; unreachable key server; mock email in test, production and staging. Six contracts in `test/test_iac_codelab_contracts.rb` keep the app code, `.env.dist`, the docs and the codelab from drifting back.
 
 ## [0.3.22] - 2026-11-19
 ### Changed
