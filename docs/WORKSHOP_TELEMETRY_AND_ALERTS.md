@@ -1,6 +1,6 @@
 # 🧭 Workshop Environmental Telemetry & Alerts Guide
 
-> **Document Authority:** Governed by [`docs/CONSTITUTION.md`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/docs/CONSTITUTION.md) (§5 *Environmental Telemetry & UI Storytelling* and §6 *Localhost Invariant*).  
+> **Document Authority:** Governed by [`docs/CONSTITUTION.md`](CONSTITUTION.md) (§5 *Environmental Telemetry & UI Storytelling* and §6 *Localhost Invariant*).  
 > **Target Audience:** Workshop students, maintainers, and AI pair programmers.
 
 ---
@@ -21,7 +21,7 @@ To solve this, our UI uses **Environmental Telemetry & Educational Alert Banners
 
 ## 🏷️ The Alert Banners (Top of Page)
 
-The banners live under [`blog/app/views/workshop/alerts/`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/blog/app/views/workshop/alerts/) and are aggregated by the [`_hub.html.erb`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/blog/app/views/workshop/alerts/_hub.html.erb) container.
+The banners live under [`blog/app/views/workshop/alerts/`](../blog/app/views/workshop/alerts/) and are aggregated by the [`_hub.html.erb`](../blog/app/views/workshop/alerts/_hub.html.erb) container.
 
 ```
 +---------------------------------------------------------------------------------------------------------+
@@ -152,7 +152,7 @@ just cloud-run-status
 *(You can also pass a custom URL: `just cloud-run-status https://custom-url.run.app` or request raw JSON: `./bin/cloud_run_status.sh --json`)*
 
 ### 🔍 Dynamic URL Inference Chain
-The CLI tool ([`bin/cloud_run_status.sh`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/bin/cloud_run_status.sh)) dynamically discovers the live endpoint without hardcoded project numbers:
+The CLI tool ([`bin/cloud_run_status.sh`](../bin/cloud_run_status.sh)) dynamically discovers the live endpoint without hardcoded project numbers:
 
 1. **CLI Argument Override:** Direct parameter if passed (`just cloud-run-status <URL>`).
 2. **Terraform Output:** Reads `cloud_run_url` computed attribute from `iac/` (`terraform output -raw cloud_run_url`).

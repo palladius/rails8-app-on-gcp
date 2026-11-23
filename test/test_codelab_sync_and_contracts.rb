@@ -297,6 +297,54 @@ class CodelabSyncAndContractsTest < Minitest::Test
     assert_empty offending, "Public repository MUST NOT contain internal #{forbidden_prefix} references! Found in: #{offending.join(', ')}"
   end
 
+  # An absolute path into one developer's home directory is a dead link for every
+  # other reader, and it publishes a username and a machine layout.
+  # The needles are assembled from parts so that this file never contains them.
+  def test_no_links_or_paths_into_a_developer_home_directory
+    workstation_home_root = ["", "usr", "local", "google", ""].join("/")
+    local_file_link = Regexp.new(["file:", "", "", "(?:usr/local/google|Users|home)", ""].join("/"))
+
+    # Lines that code really uses and that have no equivalent inside this repository.
+    # Each entry is [tracked file, fragment of the one tolerated line].
+    # Remove the entry when the line is fixed: a stale entry fails the test too.
+    exempt_lines = [
+      # `just nanobanana` runs an image script from a skill installed outside this repository.
+      ["justfile", ".gemini/config/skills/nano-banana-ricc/scripts/generate_image.py"],
+      # One-off screenshot helper: its output directory is an agent's scratch directory.
+      ["workshop/hive/test/generate_previews.mjs", "const artifactDir = "]
+    ]
+
+    offending = []
+    exemptions_used = []
+    `git -C #{REPO_ROOT} ls-files`.lines.map(&:strip).each do |rel|
+      full = File.join(REPO_ROOT, rel)
+      next if File.symlink?(full) || !File.file?(full)
+
+      content = File.binread(full)
+      next if content.include?("\0") # binary file
+
+      content.force_encoding("UTF-8").scrub("").each_line.with_index(1) do |line, number|
+        next unless line.include?(workstation_home_root) || line.match?(local_file_link)
+
+        exemption = exempt_lines.find { |file, fragment| file == rel && line.include?(fragment) }
+        if exemption
+          exemptions_used << exemption
+        else
+          offending << "#{rel}:#{number}"
+        end
+      end
+    end
+
+    assert_empty offending,
+                 "Tracked files MUST NOT link to or name a path inside a developer's home directory " \
+                 "(use a relative Markdown link for files in this repository, plain text otherwise). " \
+                 "Found #{offending.size}:\n  #{offending.join("\n  ")}"
+
+    stale = exempt_lines - exemptions_used
+    assert_empty stale,
+                 "These exemptions no longer match any line, remove them from this test: #{stale.inspect}"
+  end
+
   # =========================================================================
   # 8. Constitution §11: Zero Gemini API Keys (100% Vertex AI with ADC)
   # =========================================================================

@@ -1,6 +1,11 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+### Fixed
+- 🧹 **No more links into one developer's home directory**: 16 lines in `AGENTS.md`, `CHANGELOG.md`, `docs/ESTHTEICS.md`, `docs/USER_MANUAL.md`, `docs/WORKSHOP_BRAG_DOCUMENT.md`, `docs/WORKSHOP_TELEMETRY_AND_ALERTS.md`, `docs/plans/2026-08-28-friction-log-workshop-execution.md` and `sumaron-summary.md` pointed at absolute paths on one work machine. They were dead links for every other reader and they published a username and a machine layout. Links to files of this repository are now relative Markdown links (every target was checked to exist); the two plain paths now start at `~`. In the older entries of this changelog only the link targets changed, not the wording.
+
+### Added
+- 🛡️ **Test `test_no_links_or_paths_into_a_developer_home_directory` (`test/test_codelab_sync_and_contracts.rb`)**: fails, listing `file:line`, when a tracked text file contains a `file:` link into a home directory or an absolute path under the workstation home root. Two lines of code that really use such a path are exempt by name and are still to be fixed: the `nanobanana` recipe in the `justfile` and `workshop/hive/test/generate_previews.mjs`. An exemption that no longer matches a line fails the test too.
 
 ## [0.3.22] - 2026-11-19
 ### Changed
@@ -800,7 +805,7 @@ All notable changes to this project will be documented in this file.
 - 🧪 **Automated 8-Permutation UAT Suite**:
   - Added `blog/test/integration/nanobanana_uat_matrix_test.rb` and standalone CLI runner `blog/bin/uat_matrix_nanobanana.rb` validating all 8 combinations of (Local vs GCS) x (Working AI vs Fake AI) x (Uploaded vs Auto-generated).
 - 📜 **Documentation**:
-  - Created [`docs/WORKSHOP_TELEMETRY_AND_ALERTS.md`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/docs/WORKSHOP_TELEMETRY_AND_ALERTS.md) detailing both functional and stylistic specifications.
+  - Created [`docs/WORKSHOP_TELEMETRY_AND_ALERTS.md`](docs/WORKSHOP_TELEMETRY_AND_ALERTS.md) detailing both functional and stylistic specifications.
 
 ## [0.1.36] - 2026-09-09
 ### Added
@@ -867,9 +872,9 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - ⏳ **Consolidate Workshop Steps into Zero-Branch Time-Machine (Fixes [#28](https://github.com/palladius/rails8-app-on-gcp/issues/28))**:
   - Rescued and promoted legacy tests into the canonical test suite:
-    - Added [`blog/test/config/storage_config_test.rb`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/blog/test/config/storage_config_test.rb) guarding private IAM GCS signing and bucket namespacing.
-    - Added [`blog/test/integration/cloud_run_configuration_test.rb`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/blog/test/integration/cloud_run_configuration_test.rb) verifying multi-container sidecar compose configurations.
-  - Implemented the Zero-Branch Time-Machine engine [`bin/workshop_time_machine.rb`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/bin/workshop_time_machine.rb) and directory [`workshop/time-machine/`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/workshop/time-machine/):
+    - Added [`blog/test/config/storage_config_test.rb`](blog/test/config/storage_config_test.rb) guarding private IAM GCS signing and bucket namespacing.
+    - Added [`blog/test/integration/cloud_run_configuration_test.rb`](blog/test/integration/cloud_run_configuration_test.rb) verifying multi-container sidecar compose configurations.
+  - Implemented the Zero-Branch Time-Machine engine [`bin/workshop_time_machine.rb`](bin/workshop_time_machine.rb) and directory [`workshop/time-machine/`](workshop/time-machine/):
     - `workshop/time-machine/stage-1-stateless/`: pure SQLite and local Disk configuration overlays.
     - `workshop/time-machine/stage-2-gcs/`: GCS IAM signing with ephemeral SQLite configuration overlays.
   - Added convenient developer recipes in `justfile`: `just workshop-rewind <1|2>` and `just workshop-restore-gold`.
@@ -961,7 +966,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.1.19] - 2026-09-07
 ### Changed
-- 📜 **Constitution v1.0.1 Ratification**: Cleaned and formalized [`docs/CONSTITUTION.md`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/docs/CONSTITUTION.md), fixing numbering, incomplete sentences, and typos while establishing the 2/3 maintainer consensus rule (Riccardo, Emiliano, AI).
+- 📜 **Constitution v1.0.1 Ratification**: Cleaned and formalized [`docs/CONSTITUTION.md`](docs/CONSTITUTION.md), fixing numbering, incomplete sentences, and typos while establishing the 2/3 maintainer consensus rule (Riccardo, Emiliano, AI).
 - 🌿 **Git Branch Naming Standard**: Reconciled workshop branch naming convention to use best-practice Git directory slashes `workshop/step-<N>-<slug>` (e.g. `workshop/step-1-local-baseline`), taking advantage of GitHub/GitLab collapsible tree views.
 - ⚙️ **Localhost & Fast Test Invariants in `AGENTS.md`**: Embedded Constitutional Principle 6 into `AGENTS.md` / `GEMINI.md`, enforcing that the app runs on localhost at any time and automated tests fail fast (< 5s) with explicit diagnostic messages if external cloud services are offline.
 - 🖼️ **Telemetry & Asset Provenance**: Added explicit requirements in `AGENTS.md` for visual asset watermarking ("local image" vs "GCS blob") and seed post origin tracking ("written by db:seed").
