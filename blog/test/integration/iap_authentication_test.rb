@@ -61,8 +61,8 @@ class IapAuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "plain email header alone never logs in in production either" do
-    as_rails_env("production") do
+  test "plain email header alone never logs in where the mock login is not allowed, as in production" do
+    without_mock_login do
       assert_stays_anonymous do
         get new_post_url, headers: { PLAIN_HEADER => "accounts.google.com:student@example.com" }
       end
@@ -321,21 +321,39 @@ class IapAuthenticationTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "do NOT use in prod"
   end
 
-  test "IAP_MOCK_EMAIL is ignored in production" do
-    ENV["IAP_MOCK_EMAIL"] = "simulated-iap-account@example.com"
+  # "Ignored in production" is proven in three links, so that no test has to run a whole request
+  # while Rails.env is replaced. (An earlier version did: the first request of a process loads the
+  # routes and with them the Action Cable configuration of whatever Rails.env says at that moment,
+  # which broke unrelated tests later in the same process.)
+  test "the mock login is allowed in development and test, and nowhere else" do
+    allowed = %w[development test].index_with { |name| IapAuthenticatable.mock_login_allowed?(ActiveSupport::EnvironmentInquirer.new(name)) }
+    refused = %w[production staging qa].index_with { |name| IapAuthenticatable.mock_login_allowed?(ActiveSupport::EnvironmentInquirer.new(name)) }
 
-    as_rails_env("production") do
-      assert_stays_anonymous { get new_post_url }
-    end
-    assert_nil User.find_by(email_address: "simulated-iap-account@example.com")
+    assert_equal({ "development" => true, "test" => true }, allowed)
+    assert_equal({ "production" => false, "staging" => false, "qa" => false }, refused)
   end
 
-  test "IAP_MOCK_EMAIL is ignored in any environment that is not development or test" do
+  test "the mock login rule reads the real Rails.env unless told otherwise" do
+    assert IapAuthenticatable.mock_login_allowed?, "this suite runs in the test environment"
+
+    # Rails.env is replaced only around this one pure call: nothing can be loaded lazily inside.
+    stub_singleton(Rails, :env, ActiveSupport::EnvironmentInquirer.new("production")) do
+      assert_not IapAuthenticatable.mock_login_allowed?
+    end
+    assert_predicate Rails.env, :test?
+  end
+
+  test "IAP_MOCK_EMAIL is ignored where the mock login is not allowed, as in production" do
     ENV["IAP_MOCK_EMAIL"] = "simulated-iap-account@example.com"
 
-    as_rails_env("staging") do
-      assert_stays_anonymous { get new_post_url }
+    log = capture_rails_log do
+      without_mock_login do
+        assert_stays_anonymous { get new_post_url }
+      end
     end
+
+    assert_nil User.find_by(email_address: "simulated-iap-account@example.com")
+    assert_match(/WARN.*\[IAP\] IAP_MOCK_EMAIL is set but ignored/, log)
   end
 
   test "redirects to login when no IAP header is present and unauthenticated" do
@@ -381,8 +399,9 @@ class IapAuthenticationTest < ActionDispatch::IntegrationTest
     stub_singleton(Google::Auth::IDTokens, :iap_key_source, Google::Auth::IDTokens::StaticKeySource.new(key_info), &block)
   end
 
-  def as_rails_env(name, &block)
-    stub_singleton(Rails, :env, ActiveSupport::EnvironmentInquirer.new(name), &block)
+  # What the app sees outside development and test, without touching Rails.env itself.
+  def without_mock_login(&block)
+    stub_singleton(IapAuthenticatable, :mock_login_allowed?, false, &block)
   end
 
   def capture_rails_log

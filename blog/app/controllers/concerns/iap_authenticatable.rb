@@ -14,6 +14,11 @@ module IapAuthenticatable
 
   IAP_JWT_HEADER = "X-Goog-IAP-JWT-Assertion"
 
+  # IAP_MOCK_EMAIL may sign somebody in only in development and test.
+  def self.mock_login_allowed?(env = Rails.env)
+    env.local?
+  end
+
   included do
     before_action :authenticate_via_iap, prepend: true
   end
@@ -102,7 +107,7 @@ module IapAuthenticatable
     mock = ENV["IAP_MOCK_EMAIL"]
     return if mock.blank?
 
-    unless Rails.env.local?
+    unless IapAuthenticatable.mock_login_allowed?
       Rails.logger.warn "[IAP] IAP_MOCK_EMAIL is set but ignored outside development and test. Remove it from this deployment."
       return
     end

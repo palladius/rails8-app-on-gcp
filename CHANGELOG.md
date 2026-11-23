@@ -19,7 +19,7 @@ All notable changes to this project will be documented in this file.
 - 📚 **Codelab v2.5.3 (`workshop/CODELAB.md`, Step 8, Quest 1)**: the code excerpt no longer teaches the plain header; it shows the signed-header verification and how to switch IAP login on with `IAP_AUDIENCE`. `iac/iap.tf` gains a comment with the audience of its backend service.
 
 ### Added
-- 🧪 `blog/test/integration/iap_authentication_test.rb` rewritten (26 tests): plain header with IAP off, on and in production; unsigned, forged, expired, wrong-audience and wrong-issuer tokens; valid token with and without the allow-list; one session across requests; log without token; unreachable key server; mock email in test, production and staging. Six contracts in `test/test_iac_codelab_contracts.rb` keep the app code, `.env.dist`, the docs and the codelab from drifting back.
+- 🧪 `blog/test/integration/iap_authentication_test.rb` rewritten (27 tests): plain header with IAP off, on and in production; unsigned, forged, expired, wrong-audience and wrong-issuer tokens; valid token with and without the allow-list; one session across requests; log without token; unreachable key server; mock email in test and where the mock login is not allowed, as in production. No test replaces `Rails.env` around a request: that loads the routes and Action Cable for the wrong environment and breaks later tests in the same process. Six contracts in `test/test_iac_codelab_contracts.rb` keep the app code, `.env.dist`, the docs and the codelab from drifting back.
 
 ## [0.3.22] - 2026-11-19
 ### Changed
