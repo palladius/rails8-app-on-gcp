@@ -1,6 +1,13 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+### Fixed
+- 📝 **"Update Post" works again on a post that has a cover image, and "Delete & Regenerate Cover" no longer deletes the post (`blog/app/views/posts/_form.html.erb`, issue #244)**: the delete-cover button was a `button_to`, which is a form, written inside the post form. HTML has no form inside a form: the browser drops the inner `<form>` tag, and the inner `</form>` closes the post form early. On the edit page of any post with a cover image (every post gets one from the background job) that left the "public" checkbox and the "Update Post" button outside any form, so pressing Update sent nothing. It also made the delete-cover button a button of the post form, sending `_method=patch` followed by `_method=delete` to `/posts/:id`: the last one wins and the post was destroyed. Pressing Enter in the title field pressed that same button. The form of the delete-cover button is now written after the post form and the button names it with the `form` attribute; the page looks the same. Present since v0.1.35 (9 September 2026). Editing a post that has no cover image yet was not affected, which is why creating a post and editing it at once worked.
+
+### Tests
+- 🧪 **`blog/test/controllers/posts_controller_test.rb`**: the update test sends changed values for title, body and visibility and checks that they were stored (it used to send the values the post already had and to check only the redirect); a second test covers an update without a session.
+- 🧪 **`blog/test/integration/post_edit_form_test.rb` (new)**: reads the edit page with an HTML5 parser, which builds the tree a browser builds, and submits what the form contains, with and without a cover image: the values are stored, the cover image survives an empty file field, every field and the Update button belong to the form, Update is the default button, no form sits inside another, and the delete-cover button deletes the cover image and not the post.
+- 🧪 **`blog/test/jobs/generate_cover_image_job_test.rb`**: an edit made while the cover image is being generated is kept. The job was checked as a possible cause of the report and is not one.
 
 ## [0.3.22] - 2026-11-19
 ### Changed

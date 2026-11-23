@@ -80,6 +80,28 @@ class GenerateCoverImageJobTest < ActiveJob::TestCase
     assert_nothing_raised { GenerateCoverImageJob.perform_now(id) }
   end
 
+  # Issue #244: generating the image takes minutes on Cloud Run. Somebody who
+  # edits the post meanwhile changes the database under a job that still holds
+  # the copy it loaded before the edit. Attaching the cover must not write that
+  # old copy back.
+  test "an edit made while the image is being generated is kept" do
+    fake = fake_result
+    edit_during_generation = lambda do |_prompt|
+      Post.find(@post.id).update!(title: "Edited while generating", body: "Edited body", public: false)
+      fake
+    end
+
+    stub_singleton(Nanobanana, :generate_image, edit_during_generation) do
+      GenerateCoverImageJob.perform_now(@post.id)
+    end
+
+    @post.reload
+    assert @post.cover_image.attached?
+    assert_equal "Edited while generating", @post.title
+    assert_equal "Edited body", @post.body.to_plain_text
+    assert_not @post.public?
+  end
+
   private
 
   def fake_result

@@ -77,9 +77,29 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  # Issue #244: this test used to send the values the post already had and to
+  # check only the redirect, so it passed whether or not anything was stored.
   test "should update post" do
-    patch post_url(@post), params: { post: { body: @post.body, title: @post.title } }
+    assert @post.public?, "the fixture starts public, so that the update below changes all three fields"
+
+    patch post_url(@post), params: { post: { title: "Updated title", body: "<p>Updated <strong>body</strong></p>", public: "0" } }
+
     assert_redirected_to post_url(@post)
+    assert_equal "Post was successfully updated.", flash[:notice]
+
+    @post.reload
+    assert_equal "Updated title", @post.title
+    assert_equal "Updated body", @post.body.to_plain_text
+    assert_not @post.public?
+  end
+
+  test "updating without being signed in changes nothing and asks to sign in" do
+    sign_out
+
+    patch post_url(@post), params: { post: { title: "Anonymous edit" } }
+
+    assert_redirected_to new_session_url
+    assert_equal "My First Test Post", @post.reload.title
   end
 
   test "should destroy post" do

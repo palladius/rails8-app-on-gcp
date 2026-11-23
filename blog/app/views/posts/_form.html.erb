@@ -1,3 +1,10 @@
+<%# The button that deletes the cover image needs a form of its own, and HTML has
+    no form inside a form: a nested <form> tag is dropped by the browser and its
+    </form> closes the post form early, leaving "Update Post" outside any form
+    (issue #244). So that form is written after this one, and the button names
+    it with the form attribute. %>
+<% purge_form_id = dom_id(post, :purge_cover_image) if post.persisted? && post.cover_image.attached? %>
+
 <%= form_with(model: post) do |form| %>
   <% if post.errors.any? %>
     <div style="color: red">
@@ -23,10 +30,10 @@
 
   <div>
     <%= form.label :cover_image, "Cover Image (GCS)", style: "display: block" %>
-    <% if post.persisted? && post.cover_image.attached? %>
+    <% if purge_form_id %>
       <div style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 1rem;">
         <%= image_tag post.cover_image, class: cover_image_classes, style: "height: 60px; width: auto; border-radius: 8px;", title: cover_image_title %>
-        <%= button_to "🗑️ Delete & Regenerate Cover", purge_cover_image_post_path(post), method: :delete, class: "post-action-btn post-action-btn--secondary", style: "padding: 6px 14px; font-size: 0.85rem;",
+        <%= tag.button "🗑️ Delete & Regenerate Cover", type: "submit", form: purge_form_id, class: "post-action-btn post-action-btn--secondary", style: "padding: 6px 14px; font-size: 0.85rem;",
             data: { turbo_confirm: "Delete current cover image and generate a new one?" } %>
       </div>
     <% end %>
@@ -41,4 +48,8 @@
   <div>
     <%= form.submit %>
   </div>
+<% end %>
+
+<% if purge_form_id %>
+  <%= form_with url: purge_cover_image_post_path(post), method: :delete, id: purge_form_id do %><% end %>
 <% end %>
