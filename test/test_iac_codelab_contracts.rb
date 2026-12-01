@@ -263,4 +263,60 @@ class IacCodelabContractsTest < Minitest::Test
     end
     assert_match(/^output\s+"sql_instance_name"/, outputs_tf)
   end
+
+  # Issue #241: the app took the visitor's identity from the plain header
+  # X-Goog-Authenticated-User-Email, which any client can send to a Cloud Run URL that has no
+  # Identity-Aware Proxy in front. Identity now comes only from the signed header
+  # X-Goog-IAP-JWT-Assertion, and only when the deployment sets IAP_AUDIENCE.
+  # The behaviour is tested in blog/test/integration/iap_authentication_test.rb; the contracts below
+  # keep the rest of the repository (app code, template, docs, codelab) from drifting back.
+  PLAIN_IAP_IDENTITY_HEADER = /X[-_]Goog[-_]Authenticated[-_]User[-_](Email|Id)/i
+
+  def test_no_application_code_reads_the_plain_iap_identity_headers
+    sources = Dir[File.join(REPO_ROOT, "blog", "{app,lib,config}", "**", "*.{rb,erb}")]
+    refute_empty sources
+    sources.each do |path|
+      code = File.read(path).lines.reject { |line| line.strip.start_with?("#") }.join
+      refute_match(PLAIN_IAP_IDENTITY_HEADER, code,
+                   "#{path.delete_prefix("#{REPO_ROOT}/")} must not read the plain IAP identity headers: " \
+                   "any client can send them. Verify X-Goog-IAP-JWT-Assertion instead (issue #241)")
+    end
+  end
+
+  def test_iap_concern_verifies_the_signed_assertion_with_an_audience
+    concern = File.read(File.join(REPO_ROOT, "blog", "app", "controllers", "concerns", "iap_authenticatable.rb"))
+    assert_includes concern, "X-Goog-IAP-JWT-Assertion"
+    assert_match(/Google::Auth::IDTokens\.verify_iap\([^)]*aud:/, concern,
+                 "the IAP token must be verified with an explicit audience: without `aud:` googleauth skips the audience check")
+    assert_includes concern, 'ENV["IAP_AUDIENCE"]'
+  end
+
+  def test_env_dist_documents_iap_audience_and_ships_it_commented_out
+    env_dist = File.read(File.join(REPO_ROOT, ".env.dist"))
+    assert_match(/^#\s*IAP_AUDIENCE=/, env_dist, ".env.dist must document IAP_AUDIENCE")
+    assert_empty env_dist.lines.grep(/^\s*IAP_AUDIENCE=/),
+                 ".env.dist must ship IAP_AUDIENCE commented out: IAP login is opt-in, per deployment"
+  end
+
+  def test_env_var_names_documents_iap_audience
+    names = File.read(File.join(REPO_ROOT, "docs", "ENV_VAR_NAMES.md"))
+    assert_match(/^\| `IAP_AUDIENCE` \|/, names, "docs/ENV_VAR_NAMES.md must have a row for IAP_AUDIENCE")
+    assert_includes names, "X-Goog-IAP-JWT-Assertion"
+  end
+
+  def test_production_compose_file_does_not_switch_iap_login_on_by_itself
+    compose_prod = File.read(File.join(REPO_ROOT, "blog", "compose.prod.yaml"))
+    refute_match(/IAP_AUDIENCE/, compose_prod,
+                 "blog/compose.prod.yaml deploys a service with no IAP in front: IAP_AUDIENCE is set per deployment, " \
+                 "after IAP is enabled, never in the shared file")
+  end
+
+  def test_codelab_does_not_teach_trusting_the_plain_iap_header
+    codelab = File.read(File.join(REPO_ROOT, "workshop", "CODELAB.md"))
+    refute_match(/request\.headers\[["']X-Goog-Authenticated-User-Email["']\]/i, codelab,
+                 "workshop/CODELAB.md must not show code that reads the plain IAP header (issue #241)")
+    assert_includes codelab, "X-Goog-IAP-JWT-Assertion"
+    assert_includes codelab, "verify_iap"
+    assert_includes codelab, "IAP_AUDIENCE"
+  end
 end
