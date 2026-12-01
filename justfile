@@ -41,6 +41,7 @@ test:
     ruby test/test_workshop_time_machine.rb
     ruby test/test_workshop_visualizer.rb
     ruby test/test_stress_and_automated_friction_log.rb
+    ruby test/test_without_utf8_locale.rb
 
 # run automated friction-log simulations & multi-surface stress tests (Steps 0..8)
 test-stress:

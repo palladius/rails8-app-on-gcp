@@ -1,6 +1,14 @@
 ###############################################################################
 # Optional: Identity-Aware Proxy (IAP) & External Load Balancer for Cloud Run
 # Controlled by var.enable_iap (defaults to false to prevent LB idle costs).
+#
+# The Rails app does not sign anybody in just because this module exists. IAP login
+# stays off until the service that IAP fronts gets the environment variable
+#   IAP_AUDIENCE=/projects/PROJECT_NUMBER/global/backendServices/BACKEND_SERVICE_ID
+# where BACKEND_SERVICE_ID is the number printed by
+#   gcloud compute backend-services describe PROJECT_ID-iap-backend --global --format='value(id)'
+# The app then verifies the signed header X-Goog-IAP-JWT-Assertion against that audience
+# (blog/app/controllers/concerns/iap_authenticatable.rb, docs/ENV_VAR_NAMES.md).
 ###############################################################################
 
 # Required GCP APIs for IAP and Load Balancing

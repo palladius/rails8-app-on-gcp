@@ -1,6 +1,14 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# Without a UTF-8 locale (LANG unset or "C": minimal containers, CI, sandboxed
+# shells) Ruby labels what it reads from files and from commands as US-ASCII,
+# and matching text that has an emoji in it raises "invalid byte sequence in
+# US-ASCII". The checks in workshop/skeleton.yaml read files with a plain
+# File.read, so the default is set here, once, as bin/sync_devsite_codelab.rb does.
+Encoding.default_external = Encoding::UTF_8
+Encoding.default_internal = Encoding::UTF_8
+
 # bin/workshop_eval.rb
 # Evaluation Engine for Rails 8 on GCP Workshop (Issue #31)
 # Executes declarative evaluations defined in workshop/skeleton.yaml
@@ -24,8 +32,10 @@ FAILURE_OUTPUT_MAX_LINES = 40
 FAILURE_OUTPUT_NOISE = /MultiJson constant is deprecated/
 
 # Last lines of a failed shell check's stdout + stderr, indented, minus known noise.
+# A failed check can print bytes that are not text; scrub replaces them, so that
+# showing the output cannot itself fail.
 def failure_output_tail(stdout, stderr, max_lines: FAILURE_OUTPUT_MAX_LINES)
-  lines = "#{stdout}#{stderr}".lines.map(&:chomp).reject { |l| l.strip.empty? }
+  lines = "#{stdout}#{stderr}".scrub.lines.map(&:chomp).reject { |l| l.strip.empty? }
   noise, lines = lines.partition { |l| l.match?(FAILURE_OUTPUT_NOISE) }
   return "" if lines.empty? && noise.empty?
 
