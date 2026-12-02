@@ -2,6 +2,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 ### Security
+- 🛡️ **Upgrade Rails & ActiveStorage to `8.1.4.1` (`blog/Gemfile.lock`)**: bumped `rails` (including `activestorage`, `actionpack`, `actionview`, `activerecord`, etc.) from `8.1.3` to `8.1.4.1` (plus `nokogiri` `1.19.7`, `loofah` `2.25.3`, `rails-html-sanitizer` `1.7.2`) to remediate `CVE-2026-66066` (fixed in `>= 8.1.3.1`). Verified with `bin/rails test` (`156 runs, 855 assertions, 0 failures, 0 errors`).
 - 🔒 **Login by spoofed header closed (`blog/app/controllers/concerns/iap_authenticatable.rb`, issue #241)**: the app took the visitor's identity from the plain request header `X-Goog-Authenticated-User-Email`, found or created that user and started a session. Nothing proved that Identity-Aware Proxy had set the header, and the deployment the codelab builds in Steps 3 to 6 has a public `run.app` URL with no IAP in front, so any client could sign in as any user, the administrator included. Reported twice on 19 November: first by @jbaiza (finding 1 of #229), then by @richard-kramer in #241 with a reproduction and the fix proposed here. Thank you both. What changed:
   - The plain header is never read, in any environment.
   - IAP login is off unless the deployment sets `IAP_AUDIENCE` (new, documented in `docs/ENV_VAR_NAMES.md`, commented out in `.env.dist`).
