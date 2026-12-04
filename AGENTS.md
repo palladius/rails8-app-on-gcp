@@ -6,7 +6,7 @@
 
 ## 📜 Constitutional Hierarchy & File Changes
 
-> ⚠️ **SUPREME DIRECTIVE:** This file **MUST adhere to [`docs/CONSTITUTION.md`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/docs/CONSTITUTION.md) at all times.**
+> ⚠️ **SUPREME DIRECTIVE:** This file **MUST adhere to [`docs/CONSTITUTION.md`](docs/CONSTITUTION.md) at all times.**
 > `docs/CONSTITUTION.md` is the immutable meta-constitution ratified by Riccardo, Emiliano, and AI. If any conflict arises between this document and `docs/CONSTITUTION.md`, the meta-constitution wins.
 
 ---

@@ -66,9 +66,9 @@ ruby workshop/visualizer/server.rb -p 3000 workshop/SKELETON.md   # Custom port
 ### 🔀 Multi-Document Switching
 
 The live server automatically provides tabbed navigation in the sidebar header:
-- `http://localhost:8080/` or `/codelab` $\rightarrow$ [`CODELAB.md`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/workshop/CODELAB.md)
-- `http://localhost:8080/constitution` $\rightarrow$ [`docs/CONSTITUTION.md`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/docs/CONSTITUTION.md)
-- `http://localhost:8080/skeleton` $\rightarrow$ [`SKELETON.md`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/workshop/SKELETON.md)
+- `http://localhost:8080/` or `/codelab` $\rightarrow$ [`CODELAB.md`](../workshop/CODELAB.md)
+- `http://localhost:8080/constitution` $\rightarrow$ [`docs/CONSTITUTION.md`](CONSTITUTION.md)
+- `http://localhost:8080/skeleton` $\rightarrow$ [`SKELETON.md`](../workshop/SKELETON.md)
 - `http://localhost:8080/?file=path/to/any.md` $\rightarrow$ Any arbitrary markdown file!
 
 ### 🏗️ Building Static HTML Distribution

@@ -36,6 +36,12 @@ All notable changes to this project will be documented in this file.
 - 🧪 **`blog/test/integration/post_edit_form_test.rb` (new)**: reads the edit page with an HTML5 parser, which builds the tree a browser builds, and submits what the form contains, with and without a cover image: the values are stored, the cover image survives an empty file field, every field and the Update button belong to the form, Update is the default button, no form sits inside another, and the delete-cover button deletes the cover image and not the post.
 - 🧪 **`blog/test/jobs/generate_cover_image_job_test.rb`**: an edit made while the cover image is being generated is kept. The job was checked as a possible cause of the report and is not one.
 
+### Fixed
+- 🧹 **No more links into one developer's home directory**: 16 lines in `AGENTS.md`, `CHANGELOG.md`, `docs/ESTHTEICS.md`, `docs/USER_MANUAL.md`, `docs/WORKSHOP_BRAG_DOCUMENT.md`, `docs/WORKSHOP_TELEMETRY_AND_ALERTS.md`, `docs/plans/2026-08-28-friction-log-workshop-execution.md` and `sumaron-summary.md` pointed at absolute paths on one work machine. They were dead links for every other reader and they published a username and a machine layout. Links to files of this repository are now relative Markdown links (every target was checked to exist); the two plain paths now start at `~`. In the older entries of this changelog only the link targets changed, not the wording.
+
+### Added
+- 🛡️ **Test `test_no_links_or_paths_into_a_developer_home_directory` (`test/test_codelab_sync_and_contracts.rb`)**: fails, listing `file:line`, when a tracked text file contains a `file:` link into a home directory or an absolute path under the workstation home root. Two lines of code that really use such a path are exempt by name and are still to be fixed: the `nanobanana` recipe in the `justfile` and `workshop/hive/test/generate_previews.mjs`. An exemption that no longer matches a line fails the test too.
+
 ## [0.3.22] - 2026-11-19
 ### Changed
 - 🖼️ **Pictures on the four cards of "What you need today" (`slides/rubyists.en.md`, slide 2)**: each card shows, at 50 percent opacity on its right side, a picture of what its link opens: the cover of the deck (`slides/images/need-slides.jpg`, rendered from the deck), the repository on GitHub (`need-repo.jpg`), the first page of the codelab on GitHub Pages (`need-codelab.jpg`) and page 2 of the Google-hosted codelab with the credits banner (`need-credits.jpg`). The three screenshots were taken signed out. The text keeps its own column on the left, so no text sits on top of a picture; long addresses wrap after a slash. The pictures do not take clicks: the links work as before.
@@ -834,7 +840,7 @@ All notable changes to this project will be documented in this file.
 - 🧪 **Automated 8-Permutation UAT Suite**:
   - Added `blog/test/integration/nanobanana_uat_matrix_test.rb` and standalone CLI runner `blog/bin/uat_matrix_nanobanana.rb` validating all 8 combinations of (Local vs GCS) x (Working AI vs Fake AI) x (Uploaded vs Auto-generated).
 - 📜 **Documentation**:
-  - Created [`docs/WORKSHOP_TELEMETRY_AND_ALERTS.md`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/docs/WORKSHOP_TELEMETRY_AND_ALERTS.md) detailing both functional and stylistic specifications.
+  - Created [`docs/WORKSHOP_TELEMETRY_AND_ALERTS.md`](docs/WORKSHOP_TELEMETRY_AND_ALERTS.md) detailing both functional and stylistic specifications.
 
 ## [0.1.36] - 2026-09-09
 ### Added
@@ -901,9 +907,9 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - ⏳ **Consolidate Workshop Steps into Zero-Branch Time-Machine (Fixes [#28](https://github.com/palladius/rails8-app-on-gcp/issues/28))**:
   - Rescued and promoted legacy tests into the canonical test suite:
-    - Added [`blog/test/config/storage_config_test.rb`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/blog/test/config/storage_config_test.rb) guarding private IAM GCS signing and bucket namespacing.
-    - Added [`blog/test/integration/cloud_run_configuration_test.rb`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/blog/test/integration/cloud_run_configuration_test.rb) verifying multi-container sidecar compose configurations.
-  - Implemented the Zero-Branch Time-Machine engine [`bin/workshop_time_machine.rb`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/bin/workshop_time_machine.rb) and directory [`workshop/time-machine/`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/workshop/time-machine/):
+    - Added [`blog/test/config/storage_config_test.rb`](blog/test/config/storage_config_test.rb) guarding private IAM GCS signing and bucket namespacing.
+    - Added [`blog/test/integration/cloud_run_configuration_test.rb`](blog/test/integration/cloud_run_configuration_test.rb) verifying multi-container sidecar compose configurations.
+  - Implemented the Zero-Branch Time-Machine engine [`bin/workshop_time_machine.rb`](bin/workshop_time_machine.rb) and directory [`workshop/time-machine/`](workshop/time-machine/):
     - `workshop/time-machine/stage-1-stateless/`: pure SQLite and local Disk configuration overlays.
     - `workshop/time-machine/stage-2-gcs/`: GCS IAM signing with ephemeral SQLite configuration overlays.
   - Added convenient developer recipes in `justfile`: `just workshop-rewind <1|2>` and `just workshop-restore-gold`.
@@ -995,7 +1001,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.1.19] - 2026-09-07
 ### Changed
-- 📜 **Constitution v1.0.1 Ratification**: Cleaned and formalized [`docs/CONSTITUTION.md`](file:///usr/local/google/home/ricc/git/rails8-app-on-gcp/docs/CONSTITUTION.md), fixing numbering, incomplete sentences, and typos while establishing the 2/3 maintainer consensus rule (Riccardo, Emiliano, AI).
+- 📜 **Constitution v1.0.1 Ratification**: Cleaned and formalized [`docs/CONSTITUTION.md`](docs/CONSTITUTION.md), fixing numbering, incomplete sentences, and typos while establishing the 2/3 maintainer consensus rule (Riccardo, Emiliano, AI).
 - 🌿 **Git Branch Naming Standard**: Reconciled workshop branch naming convention to use best-practice Git directory slashes `workshop/step-<N>-<slug>` (e.g. `workshop/step-1-local-baseline`), taking advantage of GitHub/GitLab collapsible tree views.
 - ⚙️ **Localhost & Fast Test Invariants in `AGENTS.md`**: Embedded Constitutional Principle 6 into `AGENTS.md` / `GEMINI.md`, enforcing that the app runs on localhost at any time and automated tests fail fast (< 5s) with explicit diagnostic messages if external cloud services are offline.
 - 🖼️ **Telemetry & Asset Provenance**: Added explicit requirements in `AGENTS.md` for visual asset watermarking ("local image" vs "GCS blob") and seed post origin tracking ("written by db:seed").

@@ -22,7 +22,7 @@ Expected: Return 0 (valid ADC credentials).
 
 **Step 2: Clone fresh isolated workspace**
 ```bash
-git clone /usr/local/google/home/ricc/git/rails8-app-on-gcp ~/git/rails8-app-on-gcp_FL_20260828
+git clone ~/git/rails8-app-on-gcp ~/git/rails8-app-on-gcp_FL_20260828
 cd ~/git/rails8-app-on-gcp_FL_20260828
 ```
 

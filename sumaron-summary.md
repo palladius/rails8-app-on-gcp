@@ -1,7 +1,7 @@
 ---
 sumaron_version: 0.2.1
 date: 2026-09-07
-path: /usr/local/google/home/ricc/git/sumaron/bin/sumaron
+path: ~/git/sumaron/bin/sumaron
 hostname: derek.zrh.corp.google.com
 timestamp: 2026-09-07T18:42:10+02:00
 model: gemini-flash-latest
