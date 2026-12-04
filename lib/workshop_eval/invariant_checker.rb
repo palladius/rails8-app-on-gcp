@@ -54,6 +54,15 @@ module WorkshopEval
 
     private
 
+    # The files of this repository are UTF-8 and full of emoji. Read them as
+    # such whatever the locale: with LANG unset or "C" a plain File.read labels
+    # the text US-ASCII, and the first regular expression applied to it raises
+    # "invalid byte sequence in US-ASCII". The checker is also used without
+    # bin/workshop_eval.rb, so it does not rely on the entry point for this.
+    def read_text(path)
+      File.read(path, encoding: Encoding::UTF_8)
+    end
+
     def build_result(inv, passed:, error_message: nil)
       Result.new(
         id: inv["id"],
@@ -77,7 +86,7 @@ module WorkshopEval
         return build_result(inv, passed: false, error_message: "Compose file '#{file_rel}' not found.")
       end
 
-      compose_data = YAML.safe_load(File.read(file_path)) rescue nil
+      compose_data = YAML.safe_load(read_text(file_path)) rescue nil
       unless compose_data.is_a?(Hash) && compose_data["services"].is_a?(Hash)
         return build_result(inv, passed: false, error_message: "Invalid or malformed YAML in #{file_rel}")
       end
@@ -100,7 +109,7 @@ module WorkshopEval
         return build_result(inv, passed: false, error_message: "Compose file '#{file_rel}' not found.")
       end
 
-      compose_data = YAML.safe_load(File.read(file_path)) rescue nil
+      compose_data = YAML.safe_load(read_text(file_path)) rescue nil
       unless compose_data.is_a?(Hash) && compose_data["services"].is_a?(Hash)
         return build_result(inv, passed: false, error_message: "Invalid or malformed YAML in #{file_rel}")
       end
@@ -150,7 +159,7 @@ module WorkshopEval
       # Static verification: check db/seeds.rb enforces admin creation
       seeds_file = File.join(repo_root, "blog/db/seeds.rb")
       if File.exist?(seeds_file)
-        seeds_content = File.read(seeds_file)
+        seeds_content = read_text(seeds_file)
         unless seeds_content.include?("admin_email") || seeds_content.include?("User.find_or_create_by")
           return build_result(inv, passed: false, error_message: "REGRESSION: db/seeds.rb missing admin user bootstrap logic!")
         end
@@ -194,7 +203,7 @@ module WorkshopEval
         return build_result(inv, passed: false, error_message: "Storage configuration file not found: #{config_rel}")
       end
 
-      raw_content = File.read(storage_file)
+      raw_content = read_text(storage_file)
       # Safely strip ERB tags for static YAML inspection without evaluating arbitrary code
       stripped_content = raw_content.gsub(/<%[=\-_#]?.*?%>/m, "")
       storage_data = YAML.safe_load(stripped_content, aliases: true) rescue nil
@@ -224,7 +233,7 @@ module WorkshopEval
       ].find { |p| File.exist?(p) }
 
       if prod_env_file
-        prod_content = File.read(prod_env_file)
+        prod_content = read_text(prod_env_file)
         if prod_content.match?(/config\.active_storage\.service\s*=\s*:local\b/)
           return build_result(inv, passed: false, error_message: "REGRESSION: #{prod_env_file} explicitly sets active_storage.service to :local!")
         end
@@ -259,7 +268,7 @@ module WorkshopEval
       # Static verification: verify that a worker execution strategy is configured in compose.prod.yaml
       compose_file = File.join(repo_root, "blog/compose.prod.yaml")
       if File.exist?(compose_file)
-        compose_data = YAML.safe_load(File.read(compose_file)) rescue nil
+        compose_data = YAML.safe_load(read_text(compose_file)) rescue nil
         if compose_data.is_a?(Hash) && compose_data["services"].is_a?(Hash)
           has_worker = compose_data["services"].key?("worker")
           unless has_worker
