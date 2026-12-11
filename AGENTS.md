@@ -112,7 +112,7 @@ Riccardo and Emiliano collaborate on this project, which is bifidus (two-fold):
 
 ## 🛠️ AI Development Guidelines
 
-- **Pair Programming Assistants:** Gemini CLI, Claude Code, and Antigravity. Ensure the Conductor extension/skill is available: https://github.com/gemini-cli-extensions/conductor
+- **Pair Programming Assistants:** Antigravity CLI, Claude Code, and Antigravity. Ensure the Conductor extension/skill is available: https://github.com/gemini-cli-extensions/conductor
 - **Strict Semantic Versioning:** Ensure proper versioning in `VERSION` and `CHANGELOG.md` aligning with releases (e.g. useful for workshop errata).
 - **Footer UI:** Surface app version in the footer alongside a link to GitHub code.
 - **Localhost Invariant:** The application and workshop baseline must run on `localhost` at **ANY GIVEN TIME** without requiring live Google Cloud credentials or internet connectivity.

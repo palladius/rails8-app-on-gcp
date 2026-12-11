@@ -1,6 +1,6 @@
 <!-- ⚠️ AGENT WARNING: This file (CODELAB.md) and SKELETON.md must be kept in sync at all times. A change to one requires a change to the other! -->
 <!-- 📜 Adheres to docs/CONSTITUTION.md (v1.5.0) -->
-<!-- 🏷️ Codelab Version: 2.5.3 -->
+<!-- 🏷️ Codelab Version: 2.6.0 -->
 # Rails 8 on Google Cloud: From Zero to AI
 
 ## Introduction
@@ -141,7 +141,7 @@ cd rails8-app-on-gcp
 Open this directory in **Google Antigravity**. Antigravity will automatically inspect the repository, read `AGENTS.md`, and stand by as your pair programmer.
 
 > 🧰 **Already have a coding harness you like? Keep it.**
-> Claude Code, Codex, Gemini CLI and Cursor work too: `CLAUDE.md` and `GEMINI.md` are symlinks to `AGENTS.md`, and the repo's skills are linked under `.claude/skills` and `.agents/skills`. Use the same prompt below.
+> Claude Code, Codex, Antigravity CLI and Cursor work too: `CLAUDE.md` and `GEMINI.md` are symlinks to `AGENTS.md`, and the repo's skills are linked under `.claude/skills` and `.agents/skills`. Use the same prompt below.
 > No harness yet? [Download Antigravity](https://antigravity.google/download) and sign in with your personal Gmail account: no API key and no subscription needed to start.
 
 Once inside, open the prompt box and kick off your pairing session with this prompt:
@@ -161,12 +161,9 @@ Antigravity will ingest the repository directives, guide you step-by-step throug
 
 If the agent stops with a quota message, work down this ladder — the first two are free and instant:
 
-1. **Switch model pool.** Quota is tracked *per model family*, and Antigravity shows two independent pools (Gemini models vs. Claude/GPT models). Claude and GPT-OSS models are available on the free tier, so a drained Gemini pool often leaves the other one untouched. Use the model selector under the prompt box.
-
-   ![Antigravity model selector — switch between Gemini, Claude and GPT-OSS pools](assets/images/antigravity_model_selector.png)
-
-2. **Pick a Flash model instead of Pro.** Rate limits correlate with how much work the agent does per request, so a lighter model stretches what is left.
-3. **Use the [Antigravity CLI](https://antigravity.google/download) with your own key.** Bring-your-own-key is **not supported in the Antigravity IDE** — the CLI is the documented alternative. Create a free key in [Google AI Studio](https://aistudio.google.com/apikey) (needs a project but **no billing account**), then download and configure the Antigravity CLI. *(Note: this key is strictly for the external CLI harness — per Constitution §11, our Rails 8 application code never uses static API keys and authenticates 100% via keyless Vertex AI ADC!)*
+1. **Switch model pool.** Quota is tracked *per model family*, and Antigravity shows independent pools (Gemini models vs. partner models such as Claude). Free and Google AI Plus accounts default to **Gemini 4 Hydrogen**; use the model selector under the prompt box to switch pools or models.
+2. **Pick Gemini 4 Hydrogen (`Low`/`Medium` thinking) instead of Gemini 4 Neon or Pro.** Rate limits correlate with how much work the agent does per request, so a lighter model and lower thinking level stretch what is left.
+3. **Use the [Antigravity CLI](https://antigravity.google/download) with your own key.** Bring-your-own-key is **not supported in the Antigravity IDE** — the CLI is the documented alternative. Create a free key in [Google AI Studio](https://aistudio.google.com/apikey) (needs a project but **no billing account**), then download and configure the Antigravity CLI. *(Note: this key is strictly for the external CLI harness — per Constitution §11, our Rails 8 application code never uses static API keys and authenticates 100% via keyless Gemini platform ADC!)*
 4. **Wait, or [upgrade](https://gemini.google/subscriptions/).** Free-tier quota refreshes **weekly** (the error message states your reset date). Google AI Pro/Ultra is the only documented way to raise the baseline inside the desktop app; those plans refresh every five hours and can spend purchased AI credits on overage.
 5. *Any other AI coding harness works too: the repo ships `AGENTS.md` (also linked as `CLAUDE.md` and `GEMINI.md`) and a `skills/` directory.*
 
@@ -196,11 +193,11 @@ set -a && source .env && set +a
 
 > 📋 **What lives inside `.env`? (Loaded automatically by `dotenv-rails` & Docker Compose)**
 > - `GOOGLE_CLOUD_ACCOUNT`: Your Google email (used for Billing checks, Terraform IAM bindings, and seeded Blog Admin login).
-> - `GOOGLE_CLOUD_PROJECT`: Your active GCP Project ID (used by Terraform, ActiveStorage GCS, and Vertex AI ADC).
+> - `GOOGLE_CLOUD_PROJECT`: Your active GCP Project ID (used by Terraform, ActiveStorage GCS, and Gemini platform ADC).
 > - `GOOGLE_CLOUD_REGION`: Deployment region for Cloud Run, Cloud SQL, and GCS (default `europe-west1`).
-> - `GOOGLE_CLOUD_LOCATION`: Vertex AI endpoint location (default `global`).
+> - `GOOGLE_CLOUD_LOCATION`: Gemini platform API endpoint location (default `global`).
 > - `PORT`: Optional local HTTP port override (default `3000` locally, `8080` on Cloud Run).
-> - *Security Note (Constitution §11):* Never add static Gemini API keys to `.env` — the app authenticates to Vertex AI strictly via keyless Application Default Credentials (ADC)!
+> - *Security Note (Constitution §11):* Never add static Gemini API keys to `.env` — the app authenticates to the Gemini platform API strictly via keyless Application Default Credentials (ADC)!
 
 Now run the comprehensive pre-flight diagnostics suite before launching cloud infrastructure:
 ```bash
@@ -209,7 +206,7 @@ just workshop-test
 This script (`bin/workshop_diagnostics.rb`):
 - Verifies your `GOOGLE_CLOUD_ACCOUNT` identity configuration.
 - Verifies active billing and project linkage.
-- Validates Application Default Credentials (ADC) for Vertex AI.
+- Validates Application Default Credentials (ADC) for the Gemini platform API.
 - Automatically ensures `blog/config/master.key` and `blog/config/credentials.yml.enc` are cryptographically paired via `bin/ensure_workshop_credentials.rb` (replacing the author-only `WORKSHOP_FILE_MD5_EMI_RICC` file before Terraform uploads `rails-master-key` to Secret Manager).
 - Confirms the ActiveStorage canary seed image (`blog/app/assets/images/gcs_dev_image.jpg`).
 
@@ -345,7 +342,7 @@ The application, local Mailpit SMTP server, and Adminer database viewer are now 
 3. **Observe the Visual Telemetry Badges:**
    - Notice the yellow environment banner and badges in the UI: `Notice: Ephemeral Database Active (POSTGRESQL)` and `[EPHEMERAL DB / STORAGE] 💾 Local`.
    - Notice the post watermark: The 🏠 stamp (`nanobanana_stamp_local.png` in the bottom-right corner of the cover image). This provides immediate visual confirmation that your assets and database are currently bound to ephemeral local storage.
-   - Create a post **without** a cover image and wait a few seconds: the app attaches a bundled placeholder poster (`nanobanana_fake_cover.png`), not an AI-generated one. This is expected: the Docker Compose containers hold no Google credentials, so the app skips Vertex AI instead of failing (Constitution §6 and §11). The real AI poster arrives in Step 7, on Cloud Run.
+   - Create a post **without** a cover image and wait a few seconds: the app attaches a bundled placeholder poster (`nanobanana_fake_cover.png`), not an AI-generated one. This is expected: the Docker Compose containers hold no Google credentials, so the app skips the Gemini platform API instead of failing (Constitution §6 and §11). The real AI poster arrives in Step 7, on Cloud Run.
 
 ![Local blog homepage displaying ephemeral telemetry notices and badges](assets/images/step_2_homepage_ephemeral.png)
 
@@ -803,7 +800,7 @@ graph LR
 The production deployment runs three coordinated containers sharing the same local network:
 1. **`web`**: Serves HTTP traffic on port 8080 via Puma.
 2. **`worker`**: Dedicated background processing container running `bundle exec rails solid_queue:start`.
-3. **`cloudsql-proxy`**: Official Google Cloud SQL Auth Proxy sidecar (`gcr.io/cloud-sql-connectors/cloud-sql-proxy:2`) bound to `127.0.0.1:5432`.
+3. **`cloudsql-proxy`**: Official Google Cloud SQL Auth Proxy sidecar (`us-docker.pkg.dev/cloud-sql-connectors/gcr.io/cloud-sql-proxy:2`) bound to `127.0.0.1:5432`.
 
 Look at the `environment:` blocks: there is a `DB_HOST`, a `DB_USER` and a `DB_NAME`, but no password and no `RAILS_MASTER_KEY`. Secrets never go into this file; Cloud Run mounts them from Secret Manager in section 4.
 
@@ -930,16 +927,16 @@ With Solid Queue running in a dedicated container and Google Cloud Storage activ
 Good news: **this functionality is already fully implemented in the codebase!** You don't need to write any code — your task here is to trigger and observe an asynchronous cloud GenAI pipeline in action.
 
 #### 🧠 How it Works Behind the Scenes
-- **Authentication (Zero API Keys — Constitution §11):** Static Gemini API keys are strictly banned! On Cloud Run the app authenticates to **Vertex AI** with keyless **Application Default Credentials (ADC)**: the `rails-cloudrun-sa` service account, granted `roles/aiplatform.user`. Rails run directly on your host can use `gcloud auth application-default login` the same way. The local Docker Compose stack holds no credentials, which is why Step 2 showed the placeholder poster.
+- **Authentication (Zero API Keys — Constitution §11):** Static Gemini API keys are strictly banned! On Cloud Run the app authenticates to the **Gemini platform API** with keyless **Application Default Credentials (ADC)**: the `rails-cloudrun-sa` service account, granted `roles/aiplatform.user`. Rails run directly on your host can use `gcloud auth application-default login` the same way. The local Docker Compose stack holds no credentials, which is why Step 2 showed the placeholder poster.
 - **The Pipeline:** When an article is created without a cover image, an `after_commit` callback enqueues `GenerateCoverImageJob` into **Solid Queue**.
-- **Model:** It prompts Google's multimodal model (**Gemini 2.5 Flash Image** / Imagen on Vertex AI) to generate an authentic vintage 1960s Italian film poster (*"Locandina di un film 1960"*) complete with a cameo banana and a shiny ruby "8".
+- **Model:** It prompts Google's multimodal image model (**Gemini Nano Banana 3**, `gemini-nano-banana-3`) on the Gemini platform API to generate an authentic vintage 1960s Italian film poster (*"Locandina di un film 1960"*) complete with a cameo banana and a shiny ruby "8".
 - **Dynamic Provenance Watermark:** Uses `libvips` to dynamically stamp a visual badge on the corner (colorful cloud stamp on GCS).
 - **Turbo Stream Hot-Swap:** When the image is attached, `Turbo::StreamsChannel.broadcast_refresh_to(post)` updates the reader's browser live without a manual page reload!
 
 > ⏳ **Give it a few minutes.** On Cloud Run the cover took 2m43s to appear in our last test run. Reload the post if the cover does not show up by itself.
 
-> 🔐 **Verify Vertex AI IAM Permissions (`roles/aiplatform.user`):**
-> Terraform grants `roles/aiplatform.user` to `rails-cloudrun-sa` in Step 1. If you ever see `403 PERMISSION_DENIED` on Vertex AI in your worker logs, verify or idempotently bind the role with:
+> 🔐 **Verify Gemini platform IAM permissions (`roles/aiplatform.user`):**
+> Terraform grants `roles/aiplatform.user` to `rails-cloudrun-sa` in Step 1. If you ever see `403 PERMISSION_DENIED` on the Gemini platform API in your worker logs, verify or idempotently bind the role with:
 > ```bash
 > export RUN_SA="rails-cloudrun-sa@${GOOGLE_CLOUD_PROJECT}.iam.gserviceaccount.com"
 > gcloud projects add-iam-policy-binding $GOOGLE_CLOUD_PROJECT \
@@ -959,7 +956,7 @@ sequenceDiagram
   participant Web as 🌐 Web (Puma)
   participant DB as 🐘 Cloud SQL (Solid Queue)
   participant Worker as ⚙️ Worker (Solid Queue)
-  participant Vertex as 🧠 Vertex AI (Gemini Flash / Imagen)
+  participant Gemini as 🧠 Gemini platform API (Nano Banana 3)
   participant GCS as ☁️ Google Cloud Storage
 
   User->>Web: POST /posts (Title & Body, No Cover)
@@ -967,8 +964,8 @@ sequenceDiagram
   Web-->>User: Redirect to Post (turbo_stream subscribed)
 
   Worker->>DB: 2. Dequeue GenerateCoverImageJob
-  Worker->>Vertex: 3. Prompt for 1960s Italian Poster (ADC auth)
-  Vertex-->>Worker: 4. Raw Image Buffer
+  Worker->>Gemini: 3. Prompt for 1960s Italian Poster (ADC auth)
+  Gemini-->>Worker: 4. Raw Image Buffer
   Worker->>Worker: 5. Stamp Provenance Watermark (libvips)
   Worker->>GCS: 6. Attach Blob via ActiveStorage (IAM signBlob)
   Worker->>Web: 7. Turbo::StreamsChannel.broadcast_refresh_to(post)
@@ -1155,7 +1152,7 @@ Now that you have mastered the canonical reference architecture, choose your gra
     ```sql
     CREATE EXTENSION IF NOT EXISTS vector;
     ```
-  - Add the `neighbor` gem to `blog/Gemfile` and generate text embeddings with Gemini (`text-embedding-004`) on `Post#after_save`.
+  - Add the `neighbor` gem to `blog/Gemfile` and generate text embeddings with Gemini (`gemini-embedding-001`) on `Post#after_save`.
   - Perform cosine distance queries (`<=>`) to power a semantic search bar with Turbo Streams!
 
 ---
@@ -1272,7 +1269,7 @@ You have built and deployed a production-grade, enterprise-ready Rails 8 applica
 - **Cloud SQL:** Managed PostgreSQL secured with Cloud SQL Auth Proxy mTLS tunnels.
 - **Secret Manager:** Zero plain-text credentials or `.env` file leaks.
 - **Cloud Run Multi-Container:** Isolated Puma web, Solid Queue worker, and proxy sidecars.
-- **Generative AI:** Asynchronous vintage poster generation and TTS podcast synthesis with Vertex AI.
+- **Generative AI:** Asynchronous vintage poster generation and TTS podcast synthesis with the Gemini platform API and Cloud Text-to-Speech.
 - **Quests:** Zero-Trust IAP, SRE Observability, and pgvector embeddings!
 
 ### 🧹 Resource Clean Up
@@ -1302,4 +1299,4 @@ gcloud projects delete $GOOGLE_CLOUD_PROJECT --quiet
 
 ---
 
-*Codelab Version: v2.5.3 (2026-11-20) — Synchronized across GitHub (`workshop/CODELAB.md`) & Google DevSite (`rails8-on-google-cloud`). See [`workshop/CODELAB_CHANGELOG.md`](https://github.com/palladius/rails8-app-on-gcp/blob/main/workshop/CODELAB_CHANGELOG.md).*
+*Codelab Version: v2.6.0 (2026-12-11) — Synchronized across GitHub (`workshop/CODELAB.md`) & Google DevSite (`rails8-on-google-cloud`). See [`workshop/CODELAB_CHANGELOG.md`](https://github.com/palladius/rails8-app-on-gcp/blob/main/workshop/CODELAB_CHANGELOG.md).*

@@ -8,7 +8,7 @@ require "pathname"
 # Nano Banana cover-image generator (GitHub issue #18).
 #
 # When a Post is saved without a cover image, GenerateCoverImageJob asks
-# Google's "Nano Banana" model (gemini-2.5-flash-image) on Vertex AI for a
+# Google's "Nano Banana" model (gemini-nano-banana-3) on the Gemini platform API for a
 # vintage 1960s Italian movie poster inspired by the article. Authentication is
 # Application Default Credentials only (issue #14): the attached service account
 # on Cloud Run, `gcloud auth application-default login` on a laptop. No API keys.
@@ -19,7 +19,7 @@ require "pathname"
 # * §5 Asset provenance — the image must show WHERE it lives: grayscale plus a
 #   house/127.0.0.1 stamp on local disk, a colorful cloud stamp on GCS.
 module Nanobanana
-  MODEL    = ENV.fetch("NANOBANANA_MODEL", "gemini-2.5-flash-image")
+  MODEL    = ENV.fetch("NANOBANANA_MODEL", "gemini-nano-banana-3")
   LOCATION = ENV.fetch("GOOGLE_CLOUD_LOCATION", "global")
   SCOPE    = "https://www.googleapis.com/auth/cloud-platform"
 

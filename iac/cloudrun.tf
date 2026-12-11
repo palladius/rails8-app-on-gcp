@@ -78,7 +78,7 @@ resource "google_project_service" "cloudresourcemanager" {
   disable_on_destroy = false
 }
 
-# GenerateCoverImageJob asks Vertex AI (gemini-2.5-flash-image, "Nano Banana")
+# GenerateCoverImageJob asks the Gemini platform API (gemini-nano-banana-3, "Nano Banana")
 # for a cover image whenever a post is saved without one. Authentication is
 # Application Default Credentials only — the Cloud Run service account above,
 # or the developer's own `gcloud auth application-default login` on a laptop —
