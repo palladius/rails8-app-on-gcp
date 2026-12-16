@@ -8,6 +8,13 @@ The current version in [`workshop/CODELAB_VERSION`](./CODELAB_VERSION) is embedd
 
 ---
 
+## [2.6.0] - 2026-12-11 (Modernize models, Artifact Registry proxy, and Antigravity/Gemini branding)
+
+- **Step 0**: Updated `Gemini CLI` references to `Antigravity CLI`, refreshed the Antigravity quota ladder to reference **Gemini 4 Hydrogen** (`Low`/`Medium` thinking) vs. **Gemini 4 Neon**, and removed the outdated Gemini 3.x model selector screenshot.
+- **Step 6**: Updated the Cloud SQL Auth Proxy sidecar image in `blog/compose.prod.yaml` and the codelab from `gcr.io/cloud-sql-connectors/cloud-sql-proxy:2` to Artifact Registry (`us-docker.pkg.dev/cloud-sql-connectors/gcr.io/cloud-sql-proxy:2`).
+- **Step 7 & Architecture Diagrams**: Upgraded `Nanobanana::MODEL` in `blog/lib/nanobanana.rb` and codelab prose from `gemini-2.5-flash-image` to `gemini-nano-banana-3`, updated `Vertex AI` branding to `Gemini platform` / `Gemini platform API` (preserving keyless ADC), and refreshed the architecture diagrams.
+- **Step 8, Quest 3**: Upgraded the embedding model from `text-embedding-004` to `gemini-embedding-001`.
+
 ## [2.5.3] - 2026-11-20 (Step 8, Quest 1: the app verifies the signed IAP header)
 
 - **Step 8, Quest 1**: the code excerpt showed the app reading the plain header `X-Goog-Authenticated-User-Email`, which any client can send (reported by @jbaiza in #229 and by @richard-kramer in #241). It now shows the real code: the signed header `X-Goog-IAP-JWT-Assertion` is verified for signature, issuer, expiry and audience.

@@ -51,7 +51,7 @@ services:
       - cloudsql-proxy
 
   cloudsql-proxy:
-    image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2
+    image: us-docker.pkg.dev/cloud-sql-connectors/gcr.io/cloud-sql-proxy:2
     command:
       - "--address=0.0.0.0"
       - "--port=5432"
